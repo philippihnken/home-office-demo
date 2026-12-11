@@ -1,0 +1,24 @@
+name: Prüfung
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  regeln:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: pruefung.html im Headless-Chrome ausführen
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=5000 \
+            --dump-dom "file://$PWD/pruefung.html" > ergebnis.html
+          # Leeres Ergebnis (z. B. JS-Fehler) zählt als Fehlschlag
+          grep -o 'Alle [0-9]* Prüfungen bestanden' ergebnis.html || {
+            grep -o '[0-9]* von [0-9]* Prüfungen fehlgeschlagen' ergebnis.html
+            echo "::error::pruefung.html ist nicht grün"; exit 1; }
+      - name: JavaScript-Syntax prüfen
+        run: for f in sw.js js/*.js js/ansichten/*.js daten/*.js; do node --check "$f" || exit 1; done

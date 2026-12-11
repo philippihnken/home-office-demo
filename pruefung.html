@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Home Office – Prüfung der Regeln</title>
+  <style>
+    body { font-family: system-ui, "Segoe UI", sans-serif; margin: 32px; color: #191919; max-width: 960px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p { color: #666; margin: 0 0 20px; }
+    .ergebnis { font-size: 16px; font-weight: 600; margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; }
+    .ok { background: #eef8ef; color: #006c10; }
+    .fehler { background: #fdf1f0; color: #b3261e; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    td { padding: 5px 8px; border-bottom: 1px solid #e7e7e7; vertical-align: top; }
+    td:first-child { width: 28px; font-weight: 700; }
+    .gruppe td { font-weight: 600; padding-top: 16px; border-bottom: 1px solid #c2c2c2; }
+    .detail { color: #666; font-size: 12px; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <h1>Prüfung der Regeln</h1>
+  <p>Prüft Kennzahlen, Zahlungsabgleich, Mietregeln, Fristen, Tageslogik, Installationshinweis, Spruch und Thema. Öffnen per Doppelklick, kein Server nötig.</p>
+  <div id="ergebnis" class="ergebnis"></div>
+  <table><tbody id="liste"></tbody></table>
+
+  <script src="daten/startdaten.js"></script>
+  <script src="daten/sprueche.js"></script>
+  <script src="js/regeln.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var R = HO.regeln, D = HO.startdaten;
+      var liste = document.getElementById("liste");
+      var anzahl = 0, fehler = 0;
+
+      function gruppe(titel) {
+        var tr = document.createElement("tr"); tr.className = "gruppe";
+        var td = document.createElement("td"); td.colSpan = 2; td.textContent = titel;
+        tr.appendChild(td); liste.appendChild(tr);
+      }
+      function pruefe(name, bedingung, detail) {
+        anzahl++; if (!bedingung) fehler++;
+        var tr = document.createElement("tr");
+        var a = document.createElement("td"); a.textContent = bedingung ? "✓" : "✗"; a.style.color = bedingung ? "#006c10" : "#b3261e";
+        var b = document.createElement("td"); b.textContent = name;
+        if (detail !== undefined) { var d = document.createElement("div"); d.className = "detail"; d.textContent = detail; b.appendChild(d); }
+        tr.appendChild(a); tr.appendChild(b); liste.appendChild(tr);
+        (bedingung ? console.log : console.error)((bedingung ? "OK   " : "FEHL ") + name + (detail ? " | " + detail : ""));
+      }
+      function zustand(start, erledigt, eigene) { return { start: start, erledigt: erledigt || {}, eigene: eigene || [] }; }
+      function w(id) { return D.wohnungen.filter(function (x) { return x.id === id; })[0]; }
+      function fallVon(id, heute) { return R.mietpruefung(w(id), heute); }
+      function synth(o) {
+        var basis = { id: "wx", mieter: "Test", nachname: "Test", mietart: "standard", flaeche: 60, kalt: 500, vergleichQm: 10, mieteVor3J: 500, seit: "2015-01-01", letzteErhoehung: null };
+        for (var k in o) basis[k] = o[k];
+        return basis;
+      }
+
+      var START = "2026-12-11";
+
+      // ---------- Bestand ----------
+      gruppe("Bestand (fest)");
+      var k0 = R.kennzahlen(D, zustand(START), START);
+      pruefe("7 Häuser", D.haeuser.length === 7);
+      pruefe("32 Wohnungen, 31 vermietet, 1 frei (Wohnung 27)", k0.wohnungen === 32 && k0.vermietet === 31 && !w("w27").mieter);
+      pruefe("Soll = 22.238 € (Warmmiete aller vermieteten Wohnungen)", k0.zahlungen.soll === 22238, "berechnet: " + k0.zahlungen.soll);
+      pruefe("Warmmiete = Kaltmiete + Nebenkosten", D.wohnungen.every(function (x) { return x.warm === x.kalt + x.nk; }));
+      pruefe("23 von 32 Wohnungsakten vollständig", k0.aktenVollstaendig === 23, "berechnet: " + k0.aktenVollstaendig);
+      pruefe("4 Mietverträge fehlen digital, darunter Wohnung 7", k0.vertraegeFehlen === 4 && D.dokumenteFehlen.some(function (x) { return x.wohnung === "w7" && x.art === "Mietvertrag"; }));
+      pruefe("2 von 7 Häusern abrechnungsbereit", k0.haeuserBereit === 2);
+      pruefe("Alle Vorgänge liegen in Tag 0 bis 13", [].concat(D.umsaetze, D.nachrichten, D.belegeFehlen, D.dokumenteFehlen, D.eigeneAufgaben).every(function (x) { return x.tag >= 0 && x.tag <= 13; }));
+      pruefe("IDs sind eindeutig", (function () { var ids = [].concat(D.umsaetze, D.nachrichten, D.belegeFehlen, D.dokumenteFehlen).map(function (x) { return x.id; }); return ids.length === new Set(ids).size; })());
+
+      // ---------- Zahlungsabgleich ----------
+      gruppe("Zahlungsabgleich");
+      var u = function (id) { return D.umsaetze.filter(function (x) { return x.id === id; })[0]; };
+      var v1 = R.vorschlag(u("u1"), D.wohnungen);
+      pruefe("u1: Name und Betrag → Wohnung 3 sicher, obwohl drei Wohnungen 795 € zahlen", v1.wohnung === "w3" && v1.sicher, JSON.stringify(v1));
+      var v4 = R.vorschlag(u("u4"), D.wohnungen);
+      pruefe("u4: nur Betrag passt → Wohnung 22, unsicher", v4.wohnung === "w22" && !v4.sicher);
+      var v7 = R.vorschlag(u("u7"), D.wohnungen);
+      pruefe("u7: nur Name passt → Wohnung 25, unsicher", v7.wohnung === "w25" && !v7.sicher);
+      pruefe("Unbekannter Umsatz ohne Treffer → kein Vorschlag", R.vorschlag({ betrag: 123, auftraggeber: "Stadtwerke", zweck: "Erstattung" }, D.wohnungen) === null);
+      pruefe("Jeder Vorschlag trifft die richtige Wohnung", D.umsaetze.every(function (x) { var v = R.vorschlag(x, D.wohnungen); return v && v.wohnung === x.fuer; }));
+      var z0 = k0.zahlungen;
+      pruefe("Tag 0: 5 Umsätze im Abgleich, 24 von 31 Mieten verbucht", z0.offeneUmsaetze.length === 5 && z0.bezahlt === 24, z0.offeneUmsaetze.length + " / " + z0.bezahlt);
+      pruefe("Tag 0: Forderungen Wohnung 12 und 19, Verzug 8 Tage", z0.forderungen.length === 2 && z0.forderungen[0].w.id === "w12" && z0.forderungen[0].verzug === 8,
+        z0.forderungen.map(function (f) { return f.w.id + ":" + f.verzug; }).join(", "));
+      var alles = {};
+      D.umsaetze.forEach(function (x) { alles[x.id] = { am: "2026-12-24", wert: R.vorschlag(x, D.wohnungen).wohnung }; });
+      var z13 = R.zahlungen(D, zustand(START, alles), "2026-12-24");
+      pruefe("Tag 13, alles zugeordnet: 30 von 31 bezahlt, nur Wohnung 12 offen", z13.bezahlt === 30 && z13.forderungen.length === 1 && z13.forderungen[0].w.id === "w12");
+      pruefe("Ist = Soll − 805 € = 21.433 € (Nebenkosten-Nachzahlungen zählen nicht)", z13.ist === 21433, "berechnet: " + z13.ist);
+
+      // ---------- Mietanpassung ----------
+      gruppe("Mietanpassung (Stichtag 2026-12-11)");
+      var pruefbar = k0.mietfaelle.filter(function (f) { return f.status === "pruefbar"; });
+      pruefe("8 prüfbare Fälle, Potenzial 2.700 € pro Jahr", pruefbar.length === 8 && k0.potenzial === 2700, pruefbar.length + " / " + k0.potenzial);
+      pruefe("Staffelmiete ausgenommen (Wohnung 9)", fallVon("w9", START).status === "ausgenommen");
+      pruefe("Indexmiete ausgenommen (Wohnung 20)", fallVon("w20", START).status === "ausgenommen");
+      var f5 = fallVon("w5", START);
+      pruefe("Sperrfrist: Wohnung 5, letzte Erhöhung 01.06.2026 → Verlangen ab 01.06.2027", f5.status === "gesperrt" && f5.verlangenAb === "2027-06-01");
+      var f8 = fallVon("w8", START);
+      pruefe("Kappungsgrenze greift: Wohnung 8, 480 € × 1,2 = 576 € statt 666 €, +31 €", f8.ziel === 576 && f8.vergleich === 666 && f8.plusMonat === 31 && f8.durch === "Kappungsgrenze");
+      var f2 = fallVon("w2", START);
+      pruefe("Vergleichsmiete greift: Wohnung 2, 9,80 × 58 m² = 568 €, +24 €", f2.ziel === 568 && f2.plusMonat === 24 && f2.durch === "Vergleichsmiete");
+      pruefe("Kein Potenzial, wenn die Miete über der Vergleichsmiete liegt (Wohnung 1)", fallVon("w1", START).status === "kein Potenzial");
+      pruefe("§ 558b: Zugang 11.12.2026 → wirksam ab 01.03.2027", R.mietpruefung(synth({ letzteErhoehung: "2024-01-01" }), START).wirksamAb === "2027-03-01");
+      pruefe("15-Monats-Regel: letzte Erhöhung 11.12.2025 → wirksam erst 11.03.2027", R.mietpruefung(synth({ letzteErhoehung: "2025-12-11" }), START).wirksamAb === "2027-03-11");
+      var fs = R.mietpruefung(synth({ seit: "2026-03-01" }), START);
+      pruefe("Ohne Erhöhung zählt der Mietbeginn: seit 01.03.2026 → gesperrt bis 01.03.2027", fs.status === "gesperrt" && fs.verlangenAb === "2027-03-01");
+      pruefe("Freie Wohnung wird nicht geprüft", R.mietpruefung(w("w27"), START) === null);
+      pruefe("Zurückgestellter Fall zählt nicht zum Potenzial", R.kennzahlen(D, zustand(START, { "m-w8": { am: START, wert: "zurueck" } }), START).potenzial === 2700 - 372);
+
+      // ---------- Fristen ----------
+      gruppe("Fristen");
+      var nk = R.nebenkosten(START);
+      pruefe("11.12.2026: Abrechnung 2025, Zugang bis 31.12.2026, noch 20 Tage", nk.jahr === 2025 && nk.frist === "2026-12-31" && nk.tage === 20);
+      pruefe("11.12.2026: nächste Grundsteuer 15.02.2027", R.grundsteuer(START) === "2027-02-15");
+      pruefe("11.12.2026: erste Frist ist die Nebenkostenabrechnung", k0.fristen[0].titel === "Nebenkostenabrechnung 2025");
+      var nk2 = R.nebenkosten("2027-01-15");
+      pruefe("15.01.2027: Abrechnung 2026, Zugang bis 31.12.2027", nk2.jahr === 2026 && nk2.frist === "2027-12-31");
+      var fr2 = R.fristen(D, "2027-01-15");
+      pruefe("15.01.2027: Grundsteuer 15.02.2027, Versicherung 01.01.2028", R.grundsteuer("2027-01-15") === "2027-02-15" && fr2.some(function (f) { return f.titel === "Gebäudeversicherung" && f.datum === "2028-01-01"; }));
+      pruefe("01.07.2027: Grundsteuer 15.08.2027", R.grundsteuer("2027-07-01") === "2027-08-15");
+      pruefe("Fälligkeitstag selbst zählt: 15.11.2026 → 15.11.2026", R.grundsteuer("2026-11-15") === "2026-11-15");
+      pruefe("Fristen sind nach Datum sortiert", fr2.every(function (f, i) { return i === 0 || fr2[i - 1].datum <= f.datum; }));
+      pruefe("plusMonate kürzt auf Monatsende: 31.01. + 1 Monat = 28.02.", R.plusMonate("2026-01-31", 1) === "2026-02-28");
+
+      // ---------- Tageslogik ----------
+      gruppe("Tageslogik (20-Minuten-Prinzip)");
+      var eigene0 = D.eigeneAufgaben.map(function (a) { return { id: a.id, text: a.text, min: a.min, erstellt: R.plusTage(START, a.tag), erledigtAm: null }; });
+      var a0 = R.tagesaufgaben(D, zustand(START, {}, eigene0), START);
+      pruefe("Tag 0: etwa 20 Minuten (15 bis 25)", a0.restMin >= 15 && a0.restMin <= 25, a0.restMin + " Min, " + a0.gesamt + " Aufgaben");
+      pruefe("Tag 0: Nachricht n3 (Tag 1) ist noch nicht sichtbar", !k0.nachrichten.some(function (n) { return n.id === "n3"; }));
+      var k1 = R.kennzahlen(D, zustand(START), "2026-12-12");
+      pruefe("Tag 1: n3 ist da, n1 und n2 bleiben offen", k1.nachrichtenOffen.length === 3);
+      var eigeneGestern = [{ id: "x1", text: "offen", min: 5, erstellt: START, erledigtAm: null }, { id: "x2", text: "fertig", min: 5, erstellt: START, erledigtAm: START }];
+      var a1 = R.tagesaufgaben(D, zustand(START, {}, eigeneGestern), "2026-12-12");
+      pruefe("Offene eigene Aufgabe von gestern steht heute wieder da", a1.eigene.some(function (e) { return e.id === "x1"; }));
+      pruefe("Gestern erledigte eigene Aufgabe ist heute weg", !a1.eigene.some(function (e) { return e.id === "x2"; }));
+      var leer = { umsaetze: [], nachrichten: [], belegeFehlen: [], dokumenteFehlen: [], wohnungen: [], pruefTage: {} };
+      var aLeer = R.tagesaufgaben(leer, zustand(START), START);
+      pruefe("0 von 0: keine Feier", aLeer.gesamt === 0 && aLeer.feiern === false);
+      var allesHeute = {};
+      [].concat(D.umsaetze, D.nachrichten, D.belegeFehlen, D.dokumenteFehlen).forEach(function (x) { if (x.tag === 0) allesHeute[x.id] = { am: START }; });
+      var eigeneFertig = eigene0.map(function (e) { return Object.assign({}, e, { erledigtAm: e.erstellt === START ? START : null }); });
+      var aFertig = R.tagesaufgaben(D, zustand(START, allesHeute, eigeneFertig), START);
+      pruefe("Alles von heute erledigt: Feier", aFertig.feiern === true && aFertig.restMin === 0, aFertig.erledigt + " von " + aFertig.gesamt);
+      var k14 = R.kennzahlen(D, zustand(START), "2026-12-25"), k13 = R.kennzahlen(D, zustand(START), "2026-12-24");
+      pruefe("Nach Tag 13 kommt nichts Neues mehr", k14.nachrichten.length === k13.nachrichten.length && k13.nachrichten.length === D.nachrichten.length);
+      pruefe("Datum vor dem Start zählt als Tag 0", R.tagSeitStart(zustand(START), "2026-12-01") === 0);
+
+      // ---------- Installationshinweis ----------
+      gruppe("Installationshinweis");
+      var IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+      pruefe("iPhone, nicht installiert → Hinweis", R.installHinweis(IPHONE, false) === true);
+      pruefe("iPhone, installiert → kein Hinweis", R.installHinweis(IPHONE, true) === false);
+      pruefe("Android → kein Hinweis", R.installHinweis("Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36", undefined) === false);
+      pruefe("Windows → kein Hinweis", R.installHinweis("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/120", undefined) === false);
+
+      // ---------- Spruch, Thema, Gruß ----------
+      gruppe("Spruch, Thema, Gruß");
+      pruefe("31 Sprüche, keiner mit Ausrufezeichen", HO.sprueche.length === 31 && HO.sprueche.every(function (s) { return s.indexOf("!") === -1; }));
+      pruefe("Deine drei Beispielsprüche sind dabei", ["Coffee first. Der Rest läuft.", "Small steps, big love. Mehr Zeit für die Menschen, die dir wichtig sind."].every(function (s) { return HO.sprueche.indexOf(s) !== -1; }) &&
+        HO.sprueche.some(function (s) { return s.indexOf("Heute ist ein guter Tag, um sich ein bisschen mehr Freiheit zu schaffen") === 0; }));
+      pruefe("Gleicher Tag, gleicher Spruch; Folgetag anderer Spruch", R.spruch(START, HO.sprueche) === R.spruch(START, HO.sprueche) && R.spruch(START, HO.sprueche) !== R.spruch("2026-12-12", HO.sprueche));
+      var pool = ["newyork", "california", "mountain", "beach", "cozy"];
+      pruefe("01.12. bis 26.12.: Christmas Glow", ["2026-12-01", "2026-12-11", "2026-12-26"].every(function (t) { return R.themaDesTages(t, pool) === "christmas"; }));
+      pruefe("27.12. und 30.11.: kein Weihnachtsthema", R.themaDesTages("2026-12-27", pool) !== "christmas" && R.themaDesTages("2026-11-30", pool) !== "christmas");
+      var gesehen = {}; for (var t = 0; t < 5; t++) gesehen[R.themaDesTages(R.plusTage("2027-01-10", t), pool)] = true;
+      pruefe("Fünf Folgetage zeigen alle fünf Themen", Object.keys(gesehen).length === 5);
+      pruefe("Gruß: 8 Uhr morning, 14 Uhr afternoon, 20 Uhr evening", R.gruss(8) === "Good morning" && R.gruss(14) === "Good afternoon" && R.gruss(20) === "Good evening");
+
+      var e = document.getElementById("ergebnis");
+      e.textContent = fehler ? fehler + " von " + anzahl + " Prüfungen fehlgeschlagen" : "Alle " + anzahl + " Prüfungen bestanden";
+      e.className = "ergebnis " + (fehler ? "fehler" : "ok");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+/*
+ * Home Office – eine CSS-Datei.
+ * Richtung: warm, gelassen, ein wenig amerikanisch. Ruhige warme Flächen, ein Akzent je Thema,
+ * das Themenfoto mit Begrüßung als einziger Blickfang. Abstände auf dem 4-px-Raster.
+ */
+:root {
+  --tief: #12110f;
+  --seite: #161513;
+  --karte: rgba(28, 26, 24, 0.94);
+  --karte-fest: #1c1a18;
+  --erhoben: #262421;
+  --linie: rgba(239, 233, 222, 0.08);
+  --linie-stark: rgba(239, 233, 222, 0.14);
+  --text: #efe9de;
+  --text2: #aaa398;
+  --text3: #8a847a;
+  --gut: #4cc38a;
+  --schlecht: #e5484d;
+  --akzent: #dcae62;
+  --v1: #2b1e15;
+  --v2: #100c0a;
+  --bild: none;
+
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --serif: ui-serif, "New York", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --r-klein: 6px;
+  --r-knopf: 10px;
+  --r-karte: 16px;
+  --r-blatt: 20px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs: 56px;
+  --oben: env(safe-area-inset-top, 0px);
+  --unten: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--tief);
+  color: var(--text);
+  font: 400 15px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, dl, dd, ol, blockquote { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+
+/* ---------- Icons ---------- */
+.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.i.klein { width: 16px; height: 16px; color: var(--text3); }
+.i.inline { width: 16px; height: 16px; vertical-align: -3px; }
+.i.gross { width: 28px; height: 28px; }
+
+/* ---------- Hintergrund: Themenbild oder Verlauf innerhalb eines Farbtons ---------- */
+.hg {
+  position: fixed; inset: 0; z-index: -1;
+  background: var(--bild) center top / cover no-repeat, linear-gradient(180deg, var(--v1), var(--v2));
+  background-color: var(--v2);
+}
+.hg::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(12, 11, 10, 0.45) 0%, rgba(12, 11, 10, 0.25) 22%, rgba(12, 11, 10, 0.7) 48%, var(--tief) 78%);
+  transition: opacity 400ms var(--ease);
+}
+body:not([data-ansicht="start"]) .hg::after { background: linear-gradient(180deg, rgba(12, 11, 10, 0.72) 0%, rgba(12, 11, 10, 0.9) 30%, var(--tief) 60%); }
+
+/* ---------- Gerüst ---------- */
+.inhalt {
+  position: fixed; inset: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: calc(var(--oben) + 16px) calc(env(safe-area-inset-right, 0px) + 16px) calc(var(--tabs) + var(--unten) + 32px) calc(env(safe-area-inset-left, 0px) + 16px);
+}
+.spalte { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.raster { display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 900px) {
+  .inhalt { padding-left: 32px; padding-right: 32px; }
+  .spalte { max-width: 1040px; }
+  .raster, .kacheln-breit { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+.kopf { padding: 16px 4px 8px; }
+.kopf h1 { font-size: 28px; line-height: 1.15; font-weight: 500; }
+.kopf p { margin-top: 4px; }
+.text2 { color: var(--text2); }
+.text3 { color: var(--text3); font-size: 13px; }
+.abschnitt { font-size: 13px; font-weight: 500; color: var(--text2); margin: 20px 0 8px; }
+.spalte > .abschnitt { margin: 12px 4px 0; }
+.fussnote { font-size: 12px; color: var(--text3); margin-top: 12px; }
+.label { display: block; font-size: 13px; color: var(--text2); }
+.zahl { display: block; font-size: 28px; line-height: 1.1; font-weight: 500; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.zahl .von { font-size: 15px; font-weight: 400; color: var(--text3); }
+.min { font: 400 12px/1 var(--mono); color: var(--text3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.betrag { font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.betrag small { color: var(--text3); font-size: 12px; }
+.link { color: var(--akzent); font-weight: 500; display: inline-block; margin-top: 8px; }
+
+/* ---------- Karten ---------- */
+.karte {
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: var(--r-karte);
+  padding: 16px;
+}
+.karten-titel { display: block; font-size: 17px; line-height: 1.3; font-weight: 500; }
+.karten-titel small { font-weight: 400; }
+.karte-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.karte > .karten-titel + .liste, .karte > .karten-titel + p { margin-top: 8px; }
+.karte > .text3, .karte > p + p { margin-top: 4px; }
+
+/* ---------- Listen und Zeilen ---------- */
+.liste { display: flex; flex-direction: column; }
+.zeile {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 52px; padding: 8px 0;
+  border-top: 1px solid var(--linie);
+}
+.liste > .zeile:first-child { border-top: 0; }
+a.zeile { transition: opacity 150ms var(--ease); }
+a.zeile:active { opacity: 0.6; }
+.zeile-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.zeile-text small { font-size: 13px; color: var(--text3); }
+.zeile-text strong { font-weight: 500; }
+.zeile-text.erledigt { color: var(--text3); text-decoration: line-through; text-decoration-color: var(--text3); }
+.zeile.hervor { border: 1px solid var(--linie-stark); border-radius: var(--r-knopf); padding: 8px 12px; margin-top: 16px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); white-space: nowrap; }
+.status.gut, .status.gut .i { color: var(--gut); }
+.punkt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.punkt.rot { background: var(--schlecht); }
+.zeile-text .punkt { margin-right: 4px; vertical-align: 1px; }
+
+/* Haken: Kreis, der sich füllt */
+.haken {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  border: 1.5px solid var(--linie-stark); background: none; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease), transform 120ms var(--ease);
+}
+button.haken { width: 44px; height: 44px; margin: -8px; border: 0; background: none; cursor: pointer; position: relative; }
+button.haken::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1.5px solid var(--linie-stark); transition: inherit; }
+.haken.an { background: var(--akzent); border-color: var(--akzent); color: var(--tief); }
+button.haken.an { background: none; }
+button.haken.an::before { background: var(--akzent); border-color: var(--akzent); }
+.haken .i { width: 16px; height: 16px; stroke-width: 2; position: relative; }
+button.haken:active { transform: scale(0.94); }
+.haken.neu .i path { stroke-dasharray: 22; animation: zeichnen 400ms var(--ease); }
+@keyframes zeichnen { from { stroke-dashoffset: 22; } }
+
+/* ---------- Knöpfe und Eingaben ---------- */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border-radius: var(--r-knopf);
+  background: var(--text); color: var(--tief); border: 1px solid transparent;
+  font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background-color 150ms var(--ease), transform 120ms var(--ease);
+}
+.knopf:active { transform: scale(0.97); }
+.knopf.zweit { background: var(--erhoben); color: var(--text); border-color: var(--linie); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.knopf.gewaehlt { background: var(--text); color: var(--tief); }
+.knopf.gewaehlt .i { color: var(--tief); }
+.knopf.klein { min-height: 44px; padding: 0 12px; font-size: 14px; }
+.knopf.voll { width: 100%; margin-top: 16px; }
+.knopf-icon {
+  flex: none; width: 44px; height: 44px; margin: -8px -10px -8px 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: var(--r-knopf); color: var(--text3); cursor: pointer;
+}
+.knopf-icon:active { background: var(--erhoben); }
+.knopf-reihe { display: flex; gap: 8px; margin-top: 12px; }
+.knopf-reihe > * { flex: 1; min-width: 0; }
+
+input[type="text"], select, textarea {
+  width: 100%; min-height: 44px; padding: 0 12px;
+  background: var(--erhoben); border: 1px solid var(--linie); border-radius: var(--r-knopf);
+  font-size: 16px; /* unter 16 px zoomt iOS beim Tippen */
+}
+select { -webkit-appearance: none; appearance: none; padding-right: 32px;
+  background: var(--erhoben) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a847a' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 8px center / 18px no-repeat; }
+textarea { min-height: 120px; padding: 12px; line-height: 1.5; resize: vertical; display: block; }
+::placeholder { color: var(--text3); }
+.eingabe-reihe { display: flex; gap: 8px; margin-top: 12px; }
+.neue-aufgabe { display: grid; grid-template-columns: 1fr 88px 44px; gap: 8px; margin-top: 12px; }
+.neue-aufgabe .knopf { padding: 0; }
+
+/* ---------- Balken und Ring ---------- */
+.balken { height: 4px; border-radius: 2px; background: var(--linie-stark); overflow: hidden; margin-top: 8px; }
+.balken span { display: block; height: 100%; background: var(--text2); transform-origin: left; transition: transform 500ms var(--ease); }
+.fortschritt-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 12px; font-size: 14px; }
+.karte > .fortschritt-kopf:first-child { margin-top: 0; }
+
+.ring { width: 88px; height: 88px; display: block; }
+.ring circle { fill: none; stroke-width: 6; }
+.ring-spur { stroke: var(--linie-stark); }
+.ring-fort { stroke: var(--akzent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 700ms var(--ease); }
+.ring-zahl { fill: var(--text); font: 500 26px var(--sans); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.ring-einheit { fill: var(--text3); font: 400 11px var(--mono); text-anchor: middle; }
+
+/* ---------- Start ---------- */
+/* Ohne Themenfoto kein leerer Streifen: die Begrüßung rückt nach oben */
+.held { min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 32px 4px 20px; }
+body.mit-bild .held { min-height: 34vh; }
+.held-datum { font-size: 13px; color: var(--text2); }
+.gruss { font: 400 36px/1.08 var(--serif); letter-spacing: -0.01em; margin-top: 8px; }
+.spruch { font-size: 17px; line-height: 1.45; color: rgba(239, 233, 222, 0.86); margin-top: 12px; max-width: 30em; }
+
+.fokus-kopf { display: flex; align-items: center; gap: 16px; }
+.fokus-kopf .text2 { margin-top: 4px; font-size: 14px; }
+.ring-link { flex: none; border-radius: 50%; }
+.fokus .liste { margin-top: 12px; border-top: 1px solid var(--linie); }
+.fokus .liste > .zeile:first-child { border-top: 0; }
+
+.kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kachel { display: flex; flex-direction: column; min-width: 0; min-height: 112px; transition: background-color 150ms var(--ease); }
+.kachel:active { background: var(--erhoben); }
+.kachel .zahl { font-size: 26px; margin-top: auto; padding-top: 12px; }
+.kachel .unter { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text3); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.fortschritt-zeile { display: grid; grid-template-columns: 1fr auto; padding: 12px 0 4px; font-size: 14px; }
+.fortschritt-zeile .wert { color: var(--text3); font-variant-numeric: tabular-nums; }
+.fortschritt-zeile .balken { grid-column: 1 / -1; }
+
+.hinweis { display: flex; gap: 12px; align-items: flex-start; }
+.hinweis > div { flex: 1; }
+.hinweis .text2 { margin-top: 4px; font-size: 14px; }
+
+@media (min-width: 900px) {
+  body.mit-bild .held { min-height: 40vh; }
+  .gruss { font-size: 52px; }
+  .kacheln { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- Aufgaben ---------- */
+.feier { display: flex; align-items: center; gap: 16px; border-color: var(--linie-stark); }
+.feier .i { color: var(--akzent); stroke-width: 2; }
+.feier h2 { font: 400 26px/1.2 var(--serif); }
+.feier .text2 { margin-top: 4px; }
+.feier { animation: rein 500ms var(--ease); }
+
+/* ---------- Finanzen ---------- */
+.soll-ist { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.umsatz { padding: 16px 0; border-top: 1px solid var(--linie); }
+.karten-titel + .umsatz { border-top: 0; padding-top: 8px; }
+.umsatz-kopf { display: flex; gap: 12px; align-items: flex-start; }
+.vorschlag { font-size: 14px; margin-top: 8px; }
+.zugeordnet { border-top: 1px solid var(--linie); }
+
+/* ---------- Abrechnungen und Mietanpassung ---------- */
+.frist p { margin-top: 8px; }
+.daten { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin-top: 12px; font-size: 14px; }
+.daten dt { color: var(--text3); }
+.daten dd { text-align: right; font-variant-numeric: tabular-nums; }
+.fall .text3 { margin-top: 2px; }
+
+/* ---------- Wohnungsakte: Zahlungspunkte ---------- */
+.zahlungen { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.monat { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 11px var(--mono); color: var(--text3); }
+.zpunkt { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.zpunkt.voll { background: var(--text2); }
+.zpunkt.spaet { border: 2px solid var(--text2); }
+.zpunkt.rot { background: var(--schlecht); }
+.zpunkt.leer { border: 1.5px dashed var(--text3); }
+.legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--text3); margin-top: 12px; }
+.legende .zpunkt { width: 8px; height: 8px; margin-right: -6px; }
+.legende .zpunkt.spaet { border-width: 1.5px; }
+
+/* ---------- Nachrichten ---------- */
+.nachricht-zeile { align-items: flex-start; padding: 12px 0; }
+.nachricht-zeile .i { margin-top: 2px; }
+.nachricht { padding: 12px 16px; border-left: 2px solid var(--linie-stark); color: var(--text2); margin-top: 16px; line-height: 1.5; }
+.antwort { white-space: pre-wrap; padding: 12px; border-radius: var(--r-knopf); background: var(--erhoben); font-size: 14px; margin-top: 8px; }
+
+/* ---------- Einstellungen ---------- */
+.wahl { cursor: pointer; }
+.wahl input, .schalter input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+.muster { flex: none; width: 40px; height: 40px; border-radius: var(--r-knopf); border: 1px solid var(--linie); position: relative; overflow: hidden; background: var(--erhoben); }
+.muster i { position: absolute; right: 6px; bottom: 6px; width: 8px; height: 8px; border-radius: 50%; }
+.muster.auto { background: conic-gradient(from 90deg, #2b1e15, #1d1f27, #2c1b17, #16211f, #18212b, #261b14, #2b1e15); }
+.radio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--linie-stark); transition: border-color 150ms var(--ease), border-width 150ms var(--ease); }
+.wahl input:checked ~ .radio { border: 7px solid var(--akzent); }
+.wahl input:focus-visible ~ .radio { outline: 2px solid var(--akzent); outline-offset: 2px; }
+.foto-zeile { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--linie); }
+.foto-zeile .zeile { flex: 1; border-top: 0; }
+.foto-zeile .knopf-icon { margin: 0; }
+.datei { position: relative; overflow: hidden; }
+.datei input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.schalter { cursor: pointer; position: relative; }
+.schalter::after {
+  content: ""; flex: none; width: 48px; height: 28px; border-radius: 14px; background: var(--linie-stark);
+  background-image: radial-gradient(circle at 14px 50%, var(--text) 10px, transparent 11px);
+  transition: background-color 180ms var(--ease), background-position 180ms var(--ease);
+}
+.schalter:has(input:checked)::after { background-color: var(--akzent); background-position: 20px 0; }
+.schalter:has(input:focus-visible)::after { outline: 2px solid var(--akzent); outline-offset: 2px; }
+.anleitung ol { margin: 12px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.anleitung .text3 { margin-top: 12px; }
+
+/* ---------- Tab-Leiste ---------- */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center;
+  height: calc(var(--tabs) + var(--unten)); padding-bottom: var(--unten);
+  background: rgba(18, 17, 15, 0.96); border-top: 1px solid var(--linie);
+}
+.tabs > * {
+  flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font-size: 11px; line-height: 1; color: var(--text3);
+  transition: color 150ms var(--ease);
+}
+.tabs .i { width: 24px; height: 24px; }
+.tabs .aktiv { color: var(--text); }
+
+/* ---------- Blätter von unten ---------- */
+.blatt-huelle { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end; }
+.blatt-huelle[hidden] { display: none; }
+.blatt-schatten { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+.blatt {
+  position: relative; max-height: calc(100% - var(--oben) - 24px); overflow-y: auto; overscroll-behavior: contain;
+  width: 100%; max-width: 640px; margin: 0 auto;
+  background: var(--karte-fest); border: 1px solid var(--linie); border-bottom: 0;
+  border-radius: var(--r-blatt) var(--r-blatt) 0 0;
+  padding: 8px 20px calc(var(--unten) + 24px);
+}
+.griff { width: 36px; height: 4px; border-radius: 2px; background: var(--linie-stark); margin: 0 auto 12px; }
+.blatt-kopf { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.blatt-kopf h2 { font-size: 22px; line-height: 1.25; font-weight: 500; }
+.blatt-kopf p { margin-top: 4px; font-size: 14px; }
+.blatt .knopf.voll { margin-top: 12px; }
+.blatt textarea { margin-top: 0; }
+.blatt-huelle.oeffnet .blatt, .mehr:not([hidden]) .blatt { animation: hoch 400ms var(--ease); }
+.blatt-huelle.oeffnet .blatt-schatten, .mehr:not([hidden]) .blatt-schatten { animation: blenden 300ms var(--ease); }
+body.blatt-offen .inhalt { overflow: hidden; }
+body.blatt-offen .tabs { display: none; }
+
+.mehr-raster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mehr-raster a {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 56px; padding: 0 12px;
+  background: var(--erhoben); border: 1px solid var(--linie); border-radius: var(--r-knopf); font-size: 15px;
+}
+.mehr-raster .i { color: var(--text2); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabs) + var(--unten) + 12px); z-index: 30;
+  max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px;
+  background: var(--erhoben); border: 1px solid var(--linie-stark); font-size: 14px;
+  transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+}
+.toast.zeigen { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Bewegung: eine Kurve, ein Eintritt ---------- */
+.eintritt { animation: rein 400ms var(--ease); }
+@keyframes rein { from { opacity: 0; transform: translateY(8px); } }
+@keyframes hoch { from { transform: translateY(100%); } }
+@keyframes blenden { from { opacity: 0; } }
+
+body.ruhig *, body.ruhig *::before, body.ruhig *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
