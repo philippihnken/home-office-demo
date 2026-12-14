@@ -283,6 +283,13 @@ body.mit-bild .held { min-height: 34vh; }
 .radio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--linie-stark); transition: border-color 150ms var(--ease), border-width 150ms var(--ease); }
 .wahl input:checked ~ .radio { border: 7px solid var(--akzent); }
 .wahl input:focus-visible ~ .radio { outline: 2px solid var(--akzent); outline-offset: 2px; }
+/* Person steht unter der Aufgabe, eingerückt auf die Textspalte */
+.zeile-wer { display: flex; flex-wrap: wrap; border-top: 1px solid var(--linie); }
+.liste > .zeile-wer:first-child { border-top: 0; }
+.zeile-wer .zeile { flex: 1 1 100%; min-width: 0; border-top: 0; }
+select.wer { width: auto; min-height: 36px; padding-left: 8px; color: var(--text2); }
+.zeile-wer select.wer { margin: -4px 0 12px 40px; }
+.kopf select.wer { margin-top: 12px; }
 .foto-zeile { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--linie); }
 .foto-zeile .zeile { flex: 1; border-top: 0; }
 .foto-zeile .knopf-icon { margin: 0; }

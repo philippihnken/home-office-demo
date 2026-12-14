@@ -7,13 +7,13 @@
   "use strict";
 
   var haeuser = [
-    { id: "h1", name: "Lindenallee 4", vergleichQm: 9.8 },
-    { id: "h2", name: "Am Mühlenteich 11", vergleichQm: 10.4 },
-    { id: "h3", name: "Gartenweg 7", vergleichQm: 9.2 },
-    { id: "h4", name: "Kastanienhof 2", vergleichQm: 11.0 },
-    { id: "h5", name: "Brunnenstraße 19", vergleichQm: 9.5 },
-    { id: "h6", name: "Am Deich 3", vergleichQm: 10.0 },
-    { id: "h7", name: "Rosenstraße 15", vergleichQm: 8.9 }
+    { id: "h1", ort: "26121 Ostfeld", name: "Lindenallee 4", vergleichQm: 9.8 },
+    { id: "h2", ort: "26122 Ostfeld", name: "Am Mühlenteich 11", vergleichQm: 10.4 },
+    { id: "h3", ort: "26122 Ostfeld", name: "Gartenweg 7", vergleichQm: 9.2 },
+    { id: "h4", ort: "26123 Ostfeld", name: "Kastanienhof 2", vergleichQm: 11.0 },
+    { id: "h5", ort: "26125 Ostfeld", name: "Brunnenstraße 19", vergleichQm: 9.5 },
+    { id: "h6", ort: "26188 Siel am Deich", name: "Am Deich 3", vergleichQm: 10.0 },
+    { id: "h7", ort: "26125 Ostfeld", name: "Rosenstraße 15", vergleichQm: 8.9 }
   ];
 
   // Nr, Haus, Lage, m², Kaltmiete, Nebenkosten, Mieter (Nachname, Vorname), seit, Mietart, letzte Erhöhung nach § 558, Miete vor 3 Jahren
@@ -163,6 +163,10 @@
       { titel: "Rauchmelder-Wartung", detail: "Rosenstraße 15 und Am Deich 3", jaehrlich: "03-15" },
       { titel: "Rauchmelder-Wartung", detail: "Übrige Häuser", jaehrlich: "09-15" }
     ],
+
+    // fiktive Familie; wer was übernimmt, ist nur ein Startvorschlag und in Aufgaben änderbar
+    personen: ["Hans", "Melanie", "Peter", "Christine"],
+    zuteilung: { umsatz: "Melanie", nachricht: "Hans", beleg: "Melanie", dokument: "Christine", miete: "Hans", e1: "Hans", e2: "Melanie", e3: "Peter", e4: "Christine" },
 
     eigeneAufgaben: [
       { id: "e1", tag: 0, min: 5, text: "Heizungsbauer für Lindenallee 4 anrufen" },

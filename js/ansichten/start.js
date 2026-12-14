@@ -4,9 +4,9 @@
 
   function aufgabeZeile(x) {
     if (x.eigene) {
-      return '<a class="zeile" href="#/aufgaben"><span class="zeile-text">' + U.esc(x.text) + '</span><span class="min">' + x.min + " Min</span>" + U.icon("chevron", "klein") + "</a>";
+      return '<a class="zeile" href="#/aufgaben"><span class="zeile-text">' + U.esc(x.text) + "</span>" + U.icon("chevron", "klein") + "</a>";
     }
-    return '<a class="zeile" href="' + x.ziel + '"><span class="zeile-text">' + x.titel + "<small>" + x.offen + ' offen</small></span><span class="min">' + x.min + " Min</span>" + U.icon("chevron", "klein") + "</a>";
+    return '<a class="zeile" href="' + x.ziel + '"><span class="zeile-text">' + x.titel + "<small>" + x.offen + " offen</small></span>" + U.icon("chevron", "klein") + "</a>";
   }
 
   HO.ansichten.start = {
@@ -28,7 +28,7 @@
       var offen = a.zeilen.filter(function (x) { return x.offen; })
         .concat(a.eigene.filter(function (e) { return !e.erledigtAm; }).map(function (e) { return { eigene: true, text: e.text, min: e.min }; }));
       html += '<section class="karte fokus">' +
-        '<div class="fokus-kopf"><a href="#/aufgaben" class="ring-link" aria-label="Zu den Aufgaben">' + U.ring(a.erledigt, a.gesamt, a.restMin) + "</a>" +
+        '<div class="fokus-kopf"><a href="#/aufgaben" class="ring-link" aria-label="Zu den Aufgaben">' + U.ring(a.erledigt, a.gesamt) + "</a>" +
         '<div><h2 class="karten-titel">Today\'s Focus</h2><p class="text2">' +
         (a.gesamt === 0 ? "Heute ist nichts offen. Enjoy" : a.feiern ? "Alles erledigt. Enjoy your day" : a.erledigt + " von " + a.gesamt + " erledigt") +
         "</p></div></div>" +
@@ -47,7 +47,7 @@
         '<a class="karte kachel" href="#/mietanpassungen"><span class="label">Potenzial</span><span class="zahl">' + U.euro(k.potenzial) + "</span>" +
         '<span class="unter">pro Jahr · ' + k.pruefbar + " Fälle</span></a></section>";
 
-      html += '<section class="karte fortschritt"><h2 class="karten-titel">Fortschritte</h2>' +
+      html += '<section class="karte fortschritt"><h2 class="karten-titel">Stand der Unterlagen</h2>' +
         '<a class="fortschritt-zeile" href="#/dokumente"><span>Wohnungsakten digital</span><span class="wert">' + k.aktenVollstaendig + " von " + k.wohnungen + "</span>" + U.balken(k.aktenVollstaendig, k.wohnungen) + "</a>" +
         '<a class="fortschritt-zeile" href="#/abrechnungen"><span>Belege ' + k.nebenkosten.jahr + ' vollständig</span><span class="wert">' + k.haeuserBereit + " von " + c.d.haeuser.length + "</span>" + U.balken(k.haeuserBereit, c.d.haeuser.length) + "</a></section>";
       return html;

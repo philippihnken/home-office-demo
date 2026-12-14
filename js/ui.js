@@ -43,12 +43,12 @@
     return '<svg class="i' + (klasse ? " " + klasse : "") + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   }
 
-  function ring(erledigt, gesamt, restMin) {
+  function ring(erledigt, gesamt) {
     var u = 2 * Math.PI * 42, rest = u * (1 - (gesamt ? erledigt / gesamt : 0));
-    return '<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="' + erledigt + " von " + gesamt + " erledigt, noch " + restMin + ' Minuten">' +
+    return '<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="' + erledigt + " von " + gesamt + ' erledigt">' +
       '<circle class="ring-spur" cx="50" cy="50" r="42"/>' +
       '<circle class="ring-fort" cx="50" cy="50" r="42" stroke-dasharray="' + u.toFixed(1) + '" data-ziel="' + rest.toFixed(1) + '" style="stroke-dashoffset:' + rest.toFixed(1) + '"/>' +
-      '<text x="50" y="52" class="ring-zahl">' + restMin + '</text><text x="50" y="68" class="ring-einheit">Min</text></svg>';
+      '<text x="50" y="52" class="ring-zahl">' + (gesamt - erledigt) + '</text><text x="50" y="68" class="ring-einheit">offen</text></svg>';
   }
 
   function balken(wert, max) {

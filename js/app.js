@@ -13,12 +13,13 @@
   function neuStarten(behalten) {
     z = behalten || {};
     var echt = R.iso(new Date()); // ein simuliertes ?datum in der Zukunft darf den Start nicht verschieben
-    z.start = heute < echt ? heute : echt; z.erledigt = {}; z.notizen = {}; z.entwuerfe = {};
+    z.start = heute < echt ? heute : echt; z.erledigt = {}; z.notizen = {}; z.entwuerfe = {}; z.zuteilung = Object.assign({}, D.zuteilung);
     z.eigene = D.eigeneAufgaben.map(function (a) {
       return { id: a.id, text: a.text, min: a.min, erstellt: R.plusTage(z.start, a.tag), erledigtAm: null };
     });
   }
   if (!z.start) neuStarten();
+  if (!z.zuteilung) z.zuteilung = Object.assign({}, D.zuteilung);
 
   // keine persönliche Anrede: Name aus alten Links und Speicher entfernen
   delete z.name;

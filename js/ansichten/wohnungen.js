@@ -49,7 +49,7 @@
       var html = '<header class="kopf"><h1>Wohnungen</h1><p class="text2">' + k.wohnungen + " Wohnungen · " + k.vermietet + " vermietet · " + (k.wohnungen - k.vermietet) + " frei · " + c.d.haeuser.length + " Häuser</p></header>";
       html += '<div class="raster">' + c.d.haeuser.map(function (h) {
         var ws = c.d.wohnungen.filter(function (w) { return w.haus === h.id; });
-        return '<section class="karte"><h2 class="karten-titel">' + U.esc(h.name) + '<small class="text3"> · ' + ws.length + " Wohnungen</small></h2><div class=\"liste\">" + ws.map(function (w) {
+        return '<section class="karte"><h2 class="karten-titel">' + U.esc(h.name) + '<small class="text3"> · ' + h.ort + " · " + ws.length + " Wohnungen</small></h2><div class=\"liste\">" + ws.map(function (w) {
           return '<a class="zeile" href="#/wohnungen/' + w.id + '"><span class="zeile-text">Wohnung ' + w.nr + "<small>" + (w.mieter ? U.esc(w.mieter) : "frei") + " · " + w.lage + "</small></span>" + status(w, k) + U.icon("chevron", "klein") + "</a>";
         }).join("") + "</div></section>";
       }).join("") + "</div>";

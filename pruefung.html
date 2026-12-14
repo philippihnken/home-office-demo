@@ -63,6 +63,8 @@
       gruppe("Bestand (fest)");
       var k0 = R.kennzahlen(D, zustand(START), START);
       pruefe("7 Häuser", D.haeuser.length === 7);
+      pruefe("Jedes Haus hat Postleitzahl und Ort", D.haeuser.every(function (h) { return /^\d{5} \S/.test(h.ort); }));
+      pruefe("Zuteilung nur an bekannte Personen", Object.keys(D.zuteilung).every(function (id) { return D.personen.indexOf(D.zuteilung[id]) !== -1; }));
       pruefe("32 Wohnungen, 31 vermietet, 1 frei (Wohnung 27)", k0.wohnungen === 32 && k0.vermietet === 31 && !w("w27").mieter);
       pruefe("Soll = 22.238 € (Warmmiete aller vermieteten Wohnungen)", k0.zahlungen.soll === 22238, "berechnet: " + k0.zahlungen.soll);
       pruefe("Warmmiete = Kaltmiete + Nebenkosten", D.wohnungen.every(function (x) { return x.warm === x.kalt + x.nk; }));
