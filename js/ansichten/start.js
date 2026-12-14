@@ -49,7 +49,7 @@
 
       html += '<section class="karte fortschritt"><h2 class="karten-titel">Fortschritte</h2>' +
         '<a class="fortschritt-zeile" href="#/dokumente"><span>Wohnungsakten digital</span><span class="wert">' + k.aktenVollstaendig + " von " + k.wohnungen + "</span>" + U.balken(k.aktenVollstaendig, k.wohnungen) + "</a>" +
-        '<a class="fortschritt-zeile" href="#/abrechnungen"><span>Abrechnungen ' + k.nebenkosten.jahr + ' bereit</span><span class="wert">' + k.haeuserBereit + " von " + c.d.haeuser.length + "</span>" + U.balken(k.haeuserBereit, c.d.haeuser.length) + "</a></section>";
+        '<a class="fortschritt-zeile" href="#/abrechnungen"><span>Belege ' + k.nebenkosten.jahr + ' vollständig</span><span class="wert">' + k.haeuserBereit + " von " + c.d.haeuser.length + "</span>" + U.balken(k.haeuserBereit, c.d.haeuser.length) + "</a></section>";
       return html;
     },
     aktionen: {}

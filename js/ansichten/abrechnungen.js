@@ -10,13 +10,13 @@
 
       html += '<section class="karte frist"><span class="label">Frist</span><span class="zahl">' + nk.tage + '<span class="von"> Tage</span></span>' +
         '<p>Zugang beim Mieter bis ' + U.datum(nk.frist) + '</p><p class="text3">Einige Tage vorher versenden, damit die Abrechnung rechtzeitig ankommt.</p>' +
-        '<div class="fortschritt-kopf"><span>' + k.haeuserBereit + " von " + c.d.haeuser.length + ' Häusern bereit</span></div>' + U.balken(k.haeuserBereit, c.d.haeuser.length) + "</section>";
+        '<div class="fortschritt-kopf"><span>' + k.haeuserBereit + " von " + c.d.haeuser.length + ' Häusern mit vollständigen Belegen</span></div>' + U.balken(k.haeuserBereit, c.d.haeuser.length) + "</section>";
 
       html += '<div class="raster">' + c.d.haeuser.map(function (h) {
         var fehlen = c.d.belegeFehlen.filter(function (b) { return b.haus === h.id; });
         var offen = fehlen.filter(function (b) { return !erl[b.id]; });
         return '<section class="karte"><div class="karte-kopf"><h2 class="karten-titel">' + U.esc(h.name) + "</h2>" +
-          (offen.length ? '<span class="status">' + offen.length + " " + (offen.length === 1 ? "Beleg fehlt" : "Belege fehlen") + "</span>" : '<span class="status gut">' + U.icon("check", "klein") + "bereit</span>") + "</div>" +
+          (offen.length ? '<span class="status">' + offen.length + " " + (offen.length === 1 ? "Beleg fehlt" : "Belege fehlen") + "</span>" : '<span class="status gut">' + U.icon("check", "klein") + "Belege vollständig</span>") + "</div>" +
           '<p class="text3">' + (arten - offen.length) + " von " + arten + " Belegen da</p>" +
           (fehlen.length ? '<div class="liste">' + fehlen.map(function (b) {
             return erl[b.id]
@@ -36,7 +36,7 @@
         c.erledige(el.dataset.id);
         var b = c.d.belegeFehlen.filter(function (x) { return x.id === el.dataset.id; })[0];
         var rest = c.d.belegeFehlen.filter(function (x) { return x.haus === b.haus && !c.z.erledigt[x.id]; }).length;
-        return rest ? "Beleg abgehakt" : "Haus ist abrechnungsbereit";
+        return rest ? "Beleg abgehakt" : "Alle Belege da, Abrechnung kann erstellt werden";
       }
     }
   };

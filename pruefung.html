@@ -68,7 +68,7 @@
       pruefe("Warmmiete = Kaltmiete + Nebenkosten", D.wohnungen.every(function (x) { return x.warm === x.kalt + x.nk; }));
       pruefe("23 von 32 Wohnungsakten vollständig", k0.aktenVollstaendig === 23, "berechnet: " + k0.aktenVollstaendig);
       pruefe("4 Mietverträge fehlen digital, darunter Wohnung 7", k0.vertraegeFehlen === 4 && D.dokumenteFehlen.some(function (x) { return x.wohnung === "w7" && x.art === "Mietvertrag"; }));
-      pruefe("2 von 7 Häusern abrechnungsbereit", k0.haeuserBereit === 2);
+      pruefe("2 von 7 Häusern mit vollständigen Belegen", k0.haeuserBereit === 2);
       pruefe("Alle Vorgänge liegen in Tag 0 bis 13", [].concat(D.umsaetze, D.nachrichten, D.belegeFehlen, D.dokumenteFehlen, D.eigeneAufgaben).every(function (x) { return x.tag >= 0 && x.tag <= 13; }));
       pruefe("IDs sind eindeutig", (function () { var ids = [].concat(D.umsaetze, D.nachrichten, D.belegeFehlen, D.dokumenteFehlen).map(function (x) { return x.id; }); return ids.length === new Set(ids).size; })());
 
