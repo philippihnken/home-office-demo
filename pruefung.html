@@ -85,8 +85,14 @@
       pruefe("Jeder Vorschlag trifft die richtige Wohnung", D.umsaetze.every(function (x) { var v = R.vorschlag(x, D.wohnungen); return v && v.wohnung === x.fuer; }));
       var z0 = k0.zahlungen;
       pruefe("Tag 0: 5 Umsätze im Abgleich, 24 von 31 Mieten verbucht", z0.offeneUmsaetze.length === 5 && z0.bezahlt === 24, z0.offeneUmsaetze.length + " / " + z0.bezahlt);
-      pruefe("Tag 0: Forderungen Wohnung 12 und 19, Verzug 8 Tage", z0.forderungen.length === 2 && z0.forderungen[0].w.id === "w12" && z0.forderungen[0].verzug === 8,
+      var fIds = z0.forderungen.map(function (f) { return f.w.id; });
+      pruefe("Tag 0: alle 7 unbezahlten Mieten sind Forderungen, auch w12 und w19, Verzug 8 Tage", z0.forderungen.length === 7 && fIds.indexOf("w12") !== -1 && fIds.indexOf("w19") !== -1 && z0.forderungen.every(function (f) { return f.verzug === 8; }),
         z0.forderungen.map(function (f) { return f.w.id + ":" + f.verzug; }).join(", "));
+      var f22 = z0.forderungen.filter(function (f) { return f.w.id === "w22"; })[0];
+      pruefe("Vorschlag ist keine Zahlung: w22 (unsicherer Vorschlag) bleibt Forderung, nur mit Hinweis", f22 && f22.imAbgleich && z0.bezahlt === 24 && z0.status.w22 === "abgleich");
+      var zB = R.zahlungen(D, zustand(START, { u4: { am: START, wert: "w22" } }), START);
+      pruefe("Nach Zuordnung von M. Brenner zu w22: keine Forderung mehr, 25 bezahlt, Ist +655 €", !zB.forderungen.some(function (f) { return f.w.id === "w22"; }) && zB.bezahlt === 25 && zB.ist === z0.ist + 655,
+        zB.forderungen.length + " Forderungen, Ist " + zB.ist);
       var alles = {};
       D.umsaetze.forEach(function (x) { alles[x.id] = { am: "2026-12-24", wert: R.vorschlag(x, D.wohnungen).wohnung }; });
       var z13 = R.zahlungen(D, zustand(START, alles), "2026-12-24");

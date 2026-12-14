@@ -16,7 +16,7 @@
 
       html += '<section class="karte"><h2 class="karten-titel">Offene Forderungen</h2>' + (z.forderungen.length ? '<div class="liste">' + z.forderungen.map(function (f) {
         return '<a class="zeile" href="#/wohnungen/' + f.w.id + '"><span class="zeile-text">Wohnung ' + f.w.nr + " · " + U.esc(f.w.mieter) + "<small>" +
-          (f.verzug ? f.verzug + " Tage Verzug" : "fällig am 3.") + '</small></span><span class="betrag"><i class="punkt rot"></i>' + U.euro(f.betrag) + "</span>" + U.icon("chevron", "klein") + "</a>";
+          (f.verzug ? f.verzug + " Tage Verzug" : "fällig am 3.") + (f.imAbgleich ? " · Zahlung im Abgleich" : "") + '</small></span><span class="betrag"><i class="punkt rot"></i>' + U.euro(f.betrag) + "</span>" + U.icon("chevron", "klein") + "</a>";
       }).join("") + "</div>" : '<p class="text2">Keine offenen Forderungen.</p>') + "</section>";
 
       html += '<section class="karte"><h2 class="karten-titel">Zahlungsabgleich</h2>';

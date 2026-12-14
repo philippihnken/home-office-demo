@@ -67,8 +67,9 @@
       // shortcut: welche Mieten schon vorab verbucht sind, legt die Demo über "fuer" fest; eine echte Bankanbindung würde das liefern
       offeneUmsaetze: sichtbare.filter(function (u) { return !erl[u.id]; }),
       heuteZugeordnet: sichtbare.filter(function (u) { return erl[u.id] && erl[u.id].am === heute; }),
-      forderungen: liste.filter(function (x) { return !x.bezahlt && !kommt[x.w.id]; }).map(function (x) {
-        return { w: x.w, betrag: x.w.warm, verzug: Math.max(0, tageZwischen(faellig, heute)) };
+      // Ein Vorschlag ist keine Zahlung: offen bleibt alles, was nicht verbucht oder zugeordnet ist
+      forderungen: liste.filter(function (x) { return !x.bezahlt; }).map(function (x) {
+        return { w: x.w, betrag: x.w.warm, verzug: Math.max(0, tageZwischen(faellig, heute)), imAbgleich: !!kommt[x.w.id] };
       })
     };
   }
