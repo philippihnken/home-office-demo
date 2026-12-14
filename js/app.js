@@ -1,7 +1,6 @@
 /*
  * Start, Zustand, Router, Ereignisse.
  * URL-Parameter (optional):
- *   ?name=Anna          setzt den Namen (wird nur lokal gespeichert und aus der Adresse entfernt)
  *   ?datum=2026-12-12     simuliert ein anderes Datum zum Testen
  */
 (function (HO) {
@@ -21,9 +20,9 @@
   }
   if (!z.start) neuStarten();
 
-  var name = (param.get("name") || "").trim().slice(0, 40);
-  if (name) {
-    z.name = name;
+  // keine persönliche Anrede: Name aus alten Links und Speicher entfernen
+  delete z.name;
+  if (param.has("name")) {
     param.delete("name");
     history.replaceState(null, "", location.pathname + (param.toString() ? "?" + param : "") + location.hash);
   }
@@ -95,12 +94,6 @@
   var global = {
     "mehr": function () { document.getElementById("mehr").hidden = false; return false; },
     "mehr-zu": function () { document.getElementById("mehr").hidden = true; return false; },
-    "name": function (form) {
-      var wert = form.querySelector("input").value.trim().slice(0, 40);
-      if (!wert) return false;
-      z.name = wert;
-      return "Schön, dass du da bist, " + wert;
-    },
     "hinweis-zu": function () { z.hinweisWeg = true; }
   };
 
@@ -160,7 +153,7 @@
     zustand: function () { return z; },
     fotosLaden: fotosLaden,
     zuruecksetzen: function () {
-      neuStarten({ name: z.name, thema: z.thema, fotosRotation: z.fotosRotation, ruhig: z.ruhig, hinweisWeg: z.hinweisWeg });
+      neuStarten({ thema: z.thema, fotosRotation: z.fotosRotation, ruhig: z.ruhig, hinweisWeg: z.hinweisWeg });
       ringVorher = null;
     }
   };

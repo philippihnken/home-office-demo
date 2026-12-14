@@ -13,10 +13,9 @@
     titel: "Start",
     zeichne: function (c) {
       var k = c.k, a = c.a, z = c.z, zahl = k.zahlungen;
-      var name = z.name ? ", " + U.esc(z.name) : "";
       var html = '<header class="held">' +
         '<p class="held-datum">' + U.datumLang(c.heute) + "</p>" +
-        '<h1 class="gruss">' + R.gruss(new Date().getHours()) + name + "</h1>" +
+        '<h1 class="gruss">' + R.gruss(new Date().getHours()) + "</h1>" +
         '<p class="spruch">' + U.esc(R.spruch(c.heute, HO.sprueche)) + "</p></header>";
 
       if (R.installHinweis(navigator.userAgent, navigator.standalone) && !z.hinweisWeg) {
@@ -24,12 +23,6 @@
           '<p class="text2">Teilen ' + U.icon("teilen", "inline") + ' → „Zum Home-Bildschirm“. Dann öffnet sich die Hausverwaltung wie eine App.</p>' +
           '<a class="link" href="#/einstellungen">Anleitung</a></div>' +
           '<button class="knopf-icon" data-aktion="hinweis-zu" aria-label="Hinweis schließen">' + U.icon("x") + "</button></section>";
-      }
-
-      if (!z.name) {
-        html += '<form class="karte namensfrage" data-aktion="name"><label for="name-start" class="karten-titel">Wie darf ich dich nennen?</label>' +
-          '<div class="eingabe-reihe"><input id="name-start" type="text" autocomplete="given-name" maxlength="40" placeholder="Vorname">' +
-          '<button class="knopf" type="submit">Speichern</button></div></form>';
       }
 
       var offen = a.zeilen.filter(function (x) { return x.offen; })

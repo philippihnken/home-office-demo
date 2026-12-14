@@ -2,7 +2,7 @@
   "use strict";
   var U = HO.ui;
 
-  function name(c) { return c.z.name || "Ihre Vermieterfamilie"; }
+  function name(c) { return "Ihre Hausverwaltung"; }
 
   function detail(n, c) {
     var e = c.z.erledigt[n.id], w = c.d.wohnungen.filter(function (x) { return x.id === n.wohnung; })[0];

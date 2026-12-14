@@ -9,7 +9,7 @@
       var html = '<header class="kopf"><h1>Aufgaben</h1><p class="text2">' + U.datumLang(c.heute) + "</p></header>";
 
       if (a.feiern) {
-        html += '<section class="karte feier">' + U.icon("check", "gross") + "<div><h2>You did it" + (c.z.name ? ", " + U.esc(c.z.name) : "") +
+        html += '<section class="karte feier">' + U.icon("check", "gross") + "<div><h2>You did it" +
           '</h2><p class="text2">Alles für heute erledigt. Der Rest des Tages gehört dir.</p></div></section>';
       }
 

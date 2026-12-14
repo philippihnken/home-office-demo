@@ -10,11 +10,10 @@ Eine iPhone-Web-App für die tägliche Wohnungsverwaltung in etwa 20 Minuten: Ta
 python -m http.server 8765
 ```
 
-Dann `http://localhost:8765/?name=Anna` öffnen. Die Prüfseite `pruefung.html` läuft auch per Doppelklick.
+Dann `http://localhost:8765/` öffnen. Die Prüfseite `pruefung.html` läuft auch per Doppelklick.
 
 | Parameter | Wirkung |
 |---|---|
-| `?name=Anna` | setzt den Namen für die Begrüßung, wird nur lokal gespeichert und aus der Adresse entfernt |
 | `?datum=2026-12-12` | simuliert ein anderes Datum, zum Testen der Tageslogik |
 
 ## Aufbau
@@ -40,7 +39,7 @@ Reines HTML/CSS/JavaScript ohne Bibliotheken und Build-Schritt, klassische Skrip
 1. Link in Safari öffnen.
 2. Teilen tippen (unter iOS 26 eventuell im Menü •••).
 3. „Zum Home-Bildschirm“, unter iOS 26 „Als Web-App öffnen“ eingeschaltet lassen, „Hinzufügen“.
-4. Die App einmal mit Internet öffnen, danach läuft sie offline. Den Namen in der App einmal eingeben, falls er fehlt (eigener Speicher).
+4. Die App einmal mit Internet öffnen, danach läuft sie offline.
 
 ## Hinweise
 

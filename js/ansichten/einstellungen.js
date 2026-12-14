@@ -15,10 +15,6 @@
       var z = c.z, wahl = z.thema || "auto", heuteThema = U.themaWaehlen({ thema: "auto", fotosRotation: z.fotosRotation }, c.heute, c.fotos);
       var html = '<header class="kopf"><h1>Einstellungen</h1></header>';
 
-      html += '<form class="karte" data-aktion="name"><label class="karten-titel" for="name-e">Dein Name</label>' +
-        '<div class="eingabe-reihe"><input id="name-e" type="text" maxlength="40" autocomplete="given-name" value="' + U.esc(z.name || "") + '" placeholder="Vorname">' +
-        '<button class="knopf" type="submit">Speichern</button></div></form>';
-
       html += '<section class="karte"><h2 class="karten-titel">Design</h2><div class="liste">' +
         option("auto", "Jeden Tag ein anderes", "heute: " + heuteThema.name, '<span class="muster auto"></span>', wahl === "auto") +
         U.THEMEN.map(function (t) {
@@ -40,12 +36,12 @@
         '<p class="text2">So öffnet sich die Hausverwaltung auf dem iPhone wie eine eigene App, auch ohne Internet.</p>' +
         "<ol><li>Seite in Safari öffnen.</li><li>Auf Teilen " + U.icon("teilen", "inline") + " tippen. Unter iOS 26 steckt es eventuell im Menü •••.</li>" +
         "<li>„Zum Home-Bildschirm“ wählen.</li><li>Unter iOS 26 „Als Web-App öffnen“ eingeschaltet lassen.</li><li>„Hinzufügen“ tippen.</li></ol>" +
-        '<p class="text3">Danach die App einmal mit Internet öffnen, dann läuft sie auch offline. Die App hat einen eigenen Speicher: Deinen Namen gibst du dort einmal neu ein.</p></section>';
+        '<p class="text3">Danach die App einmal mit Internet öffnen, dann läuft sie auch offline.</p></section>';
 
       html += '<section class="karte"><h2 class="karten-titel">Über die Demo</h2>' +
         '<p class="text2">Alle Wohnungen, Mieter und Beträge sind erfunden. Alles, was du hier tust, bleibt auf diesem Gerät. Es werden keine Nachrichten verschickt und keine Zahlungen ausgelöst.</p>' +
         '<button class="knopf zweit voll" data-aktion="zuruecksetzen">Demo neu starten</button>' +
-        '<p class="fussnote">Setzt Aufgaben und Häkchen auf Anfang. Name, Design und Fotos bleiben.</p></section>';
+        '<p class="fussnote">Setzt Aufgaben und Häkchen auf Anfang. Design und Fotos bleiben.</p></section>';
       return html;
     },
     aktionen: {
