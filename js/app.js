@@ -61,7 +61,7 @@
     document.body.dataset.ansicht = r.ansicht;
     document.body.classList.toggle("ruhig", !!z.ruhig);
     document.body.classList.toggle("blatt-offen", !!blatt);
-    document.title = (v.titel === "Start" ? "" : v.titel + " · ") + "Home Office";
+    document.title = (v.titel === "Start" ? "" : v.titel + " · ") + "Hausverwaltung";
 
     var mehrAktiv = ["finanzen", "abrechnungen", "mietanpassungen", "dokumente", "einstellungen"].indexOf(r.ansicht) !== -1;
     document.querySelectorAll(".tabs [data-tab]").forEach(function (t) {

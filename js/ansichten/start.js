@@ -21,7 +21,7 @@
 
       if (R.installHinweis(navigator.userAgent, navigator.standalone) && !z.hinweisWeg) {
         html += '<section class="karte hinweis"><div><h2 class="karten-titel">Auf den Home-Bildschirm</h2>' +
-          '<p class="text2">Teilen ' + U.icon("teilen", "inline") + ' → „Zum Home-Bildschirm“. Dann öffnet sich Home Office wie eine App.</p>' +
+          '<p class="text2">Teilen ' + U.icon("teilen", "inline") + ' → „Zum Home-Bildschirm“. Dann öffnet sich die Hausverwaltung wie eine App.</p>' +
           '<a class="link" href="#/einstellungen">Anleitung</a></div>' +
           '<button class="knopf-icon" data-aktion="hinweis-zu" aria-label="Hinweis schließen">' + U.icon("x") + "</button></section>";
       }

@@ -1,4 +1,4 @@
-# Home Office (Demo)
+# Hausverwaltung (Demo)
 
 Eine iPhone-Web-App für die tägliche Wohnungsverwaltung in etwa 20 Minuten: Tagesaufgaben, 32 Wohnungsakten, Zahlungsabgleich, Nebenkosten, Mietanpassungen, Nachrichten mit Antwortentwürfen, Dokumente und Einstellungen.
 

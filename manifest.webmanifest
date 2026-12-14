@@ -1,6 +1,6 @@
 {
-  "name": "Home Office",
-  "short_name": "Home Office",
+  "name": "Hausverwaltung",
+  "short_name": "Verwaltung",
   "description": "Demo: Wohnungsverwaltung in 20 Minuten am Tag. Alle Daten sind erfunden.",
   "lang": "de",
   "start_url": "./",

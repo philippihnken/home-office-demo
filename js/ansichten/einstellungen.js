@@ -37,7 +37,7 @@
         "</section>";
 
       html += '<section class="karte anleitung"><h2 class="karten-titel">Auf den Home-Bildschirm</h2>' +
-        '<p class="text2">So öffnet sich Home Office auf dem iPhone wie eine eigene App, auch ohne Internet.</p>' +
+        '<p class="text2">So öffnet sich die Hausverwaltung auf dem iPhone wie eine eigene App, auch ohne Internet.</p>' +
         "<ol><li>Seite in Safari öffnen.</li><li>Auf Teilen " + U.icon("teilen", "inline") + " tippen. Unter iOS 26 steckt es eventuell im Menü •••.</li>" +
         "<li>„Zum Home-Bildschirm“ wählen.</li><li>Unter iOS 26 „Als Web-App öffnen“ eingeschaltet lassen.</li><li>„Hinzufügen“ tippen.</li></ol>" +
         '<p class="text3">Danach die App einmal mit Internet öffnen, dann läuft sie auch offline. Die App hat einen eigenen Speicher: Deinen Namen gibst du dort einmal neu ein.</p></section>';
